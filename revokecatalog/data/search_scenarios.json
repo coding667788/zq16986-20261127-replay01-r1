@@ -1,0 +1,320 @@
+[
+  {
+    "name": "convergent-rename-revoke",
+    "desc": "rename and revoke commute on the final allow/deny verdict",
+    "processes": [
+      {
+        "pid": "p1",
+        "events": [
+          {
+            "id": "S1",
+            "ops": [
+              {
+                "op": "mkdir",
+                "oid": "d1"
+              },
+              {
+                "op": "link",
+                "parent": "root",
+                "name": "d1",
+                "oid": "d1"
+              },
+              {
+                "op": "mkobj",
+                "oid": "g1",
+                "kind": "file"
+              },
+              {
+                "op": "link",
+                "parent": "d1",
+                "name": "g",
+                "oid": "g1"
+              },
+              {
+                "op": "replace_acl",
+                "oid": "root",
+                "grants": [
+                  {
+                    "right": "read",
+                    "subject": "alice"
+                  }
+                ]
+              },
+              {
+                "op": "open",
+                "hid": "HS1",
+                "path": [
+                  "d1",
+                  "g"
+                ],
+                "right": "read",
+                "subject": "alice"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "p2",
+        "events": [
+          {
+            "id": "S2",
+            "ops": [
+              {
+                "op": "move",
+                "src_parent": "d1",
+                "src_name": "g",
+                "dst_parent": "d1",
+                "dst_name": "g-renamed"
+              }
+            ]
+          },
+          {
+            "id": "S3",
+            "ops": [
+              {
+                "op": "revoke",
+                "aid": "A1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "kind": "access",
+        "path": [
+          "d1",
+          "g"
+        ],
+        "right": "read",
+        "subject": "alice",
+        "hid": "HS1"
+      }
+    ]
+  },
+  {
+    "name": "schedule-dependent-delete-reuse",
+    "desc": "whether reader reaches g1 vs the fresh g2 depends on interleaving",
+    "processes": [
+      {
+        "pid": "p1",
+        "events": [
+          {
+            "id": "D1",
+            "ops": [
+              {
+                "op": "mkdir",
+                "oid": "dd"
+              },
+              {
+                "op": "link",
+                "parent": "root",
+                "name": "dd",
+                "oid": "dd"
+              },
+              {
+                "op": "mkobj",
+                "oid": "g1",
+                "kind": "file"
+              },
+              {
+                "op": "link",
+                "parent": "dd",
+                "name": "name",
+                "oid": "g1"
+              },
+              {
+                "op": "replace_acl",
+                "oid": "root",
+                "grants": [
+                  {
+                    "right": "read",
+                    "subject": "bob"
+                  }
+                ]
+              },
+              {
+                "op": "replace_acl",
+                "oid": "g1",
+                "grants": [
+                  {
+                    "right": "write",
+                    "subject": "bob"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "p2",
+        "events": [
+          {
+            "id": "D2",
+            "ops": [
+              {
+                "op": "unlink",
+                "parent": "dd",
+                "name": "name"
+              },
+              {
+                "op": "mkobj",
+                "oid": "g2",
+                "kind": "file"
+              },
+              {
+                "op": "link",
+                "parent": "dd",
+                "name": "name",
+                "oid": "g2"
+              },
+              {
+                "op": "replace_acl",
+                "oid": "g2",
+                "grants": [
+                  {
+                    "right": "write",
+                    "subject": "bob"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "kind": "open",
+        "path": [
+          "dd",
+          "name"
+        ],
+        "right": "write",
+        "subject": "bob"
+      },
+      {
+        "kind": "access",
+        "path": [
+          "dd",
+          "name"
+        ],
+        "right": "read",
+        "subject": "bob"
+      }
+    ]
+  },
+  {
+    "name": "four-process-contention",
+    "desc": "four processes, <=8 events each, sharing one directory",
+    "processes": [
+      {
+        "pid": "p1",
+        "events": [
+          {
+            "id": "F1",
+            "ops": [
+              {
+                "op": "mkdir",
+                "oid": "shared"
+              },
+              {
+                "op": "link",
+                "parent": "root",
+                "name": "shared",
+                "oid": "shared"
+              },
+              {
+                "op": "replace_acl",
+                "oid": "shared",
+                "grants": [
+                  {
+                    "right": "read",
+                    "subject": "team"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "p2",
+        "events": [
+          {
+            "id": "F2",
+            "ops": [
+              {
+                "op": "mkobj",
+                "oid": "x1",
+                "kind": "file"
+              },
+              {
+                "op": "link",
+                "parent": "shared",
+                "name": "x1",
+                "oid": "x1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "p3",
+        "events": [
+          {
+            "id": "F3",
+            "ops": [
+              {
+                "op": "mkobj",
+                "oid": "x2",
+                "kind": "file"
+              },
+              {
+                "op": "link",
+                "parent": "shared",
+                "name": "x2",
+                "oid": "x2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "p4",
+        "events": [
+          {
+            "id": "F4",
+            "ops": [
+              {
+                "op": "open",
+                "hid": "HF4",
+                "path": [
+                  "shared",
+                  "x1"
+                ],
+                "right": "read",
+                "subject": "team"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "kind": "access",
+        "path": [
+          "shared",
+          "x1"
+        ],
+        "right": "read",
+        "subject": "team",
+        "hid": "HF4"
+      }
+    ]
+  }
+]

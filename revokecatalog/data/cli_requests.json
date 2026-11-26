@@ -1,0 +1,245 @@
+{
+  "init": [
+    {
+      "root": "data\\catalog-disk"
+    }
+  ],
+  "submit": [
+    {
+      "root": "data\\catalog-disk",
+      "transaction": {
+        "id": "T1",
+        "desc": "directory skeleton: /conf, /conf/policies, /work",
+        "ops": [
+          {
+            "op": "mkdir",
+            "oid": "conf"
+          },
+          {
+            "op": "mkdir",
+            "oid": "policies"
+          },
+          {
+            "op": "mkdir",
+            "oid": "work"
+          },
+          {
+            "op": "link",
+            "parent": "root",
+            "name": "conf",
+            "oid": "conf"
+          },
+          {
+            "op": "link",
+            "parent": "root",
+            "name": "work",
+            "oid": "work"
+          },
+          {
+            "op": "link",
+            "parent": "conf",
+            "name": "policies",
+            "oid": "policies"
+          }
+        ]
+      }
+    },
+    {
+      "root": "data\\catalog-disk",
+      "transaction": {
+        "id": "T2",
+        "desc": "objects: policy file f1, data file f2; f2 gets two aliases",
+        "ops": [
+          {
+            "op": "mkobj",
+            "oid": "f1",
+            "kind": "file"
+          },
+          {
+            "op": "mkobj",
+            "oid": "f2",
+            "kind": "file"
+          },
+          {
+            "op": "link",
+            "parent": "policies",
+            "name": "current.json",
+            "oid": "f1"
+          },
+          {
+            "op": "link",
+            "parent": "work",
+            "name": "report.bin",
+            "oid": "f2"
+          },
+          {
+            "op": "link",
+            "parent": "policies",
+            "name": "report-mirror.bin",
+            "oid": "f2"
+          }
+        ]
+      }
+    },
+    {
+      "root": "data\\catalog-disk",
+      "transaction": {
+        "id": "T3",
+        "desc": "ACL: root grants reader read (inherited), f1 grants editor write",
+        "ops": [
+          {
+            "op": "replace_acl",
+            "oid": "root",
+            "grants": [
+              {
+                "right": "read",
+                "subject": "reader"
+              },
+              {
+                "right": "read",
+                "subject": "auditor"
+              }
+            ]
+          },
+          {
+            "op": "replace_acl",
+            "oid": "f1",
+            "grants": [
+              {
+                "right": "write",
+                "subject": "editor"
+              }
+            ]
+          },
+          {
+            "op": "replace_acl",
+            "oid": "work",
+            "grants": [
+              {
+                "right": "write",
+                "subject": "worker"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "root": "data\\catalog-disk",
+      "transaction": {
+        "id": "T4",
+        "desc": "open handles through two alias paths",
+        "ops": [
+          {
+            "op": "open",
+            "hid": "H1",
+            "path": [
+              "conf",
+              "policies",
+              "current.json"
+            ],
+            "right": "read",
+            "subject": "reader"
+          },
+          {
+            "op": "open",
+            "hid": "H2",
+            "path": [
+              "work",
+              "report.bin"
+            ],
+            "right": "read",
+            "subject": "auditor"
+          }
+        ]
+      }
+    }
+  ],
+  "recover": [
+    {
+      "root": "data\\catalog-disk"
+    }
+  ],
+  "access": [
+    {
+      "root": "data\\catalog-disk",
+      "path": [
+        "conf",
+        "policies",
+        "current.json"
+      ],
+      "right": "read",
+      "subject": "reader",
+      "hid": "H1"
+    }
+  ],
+  "audit": [
+    {
+      "root": "data\\catalog-disk",
+      "path": [
+        "work",
+        "report.bin"
+      ],
+      "right": "read",
+      "subject": "auditor"
+    },
+    {
+      "root": "data\\catalog-disk",
+      "at_txn": "T3",
+      "path": [
+        "conf",
+        "policies",
+        "current.json"
+      ],
+      "right": "read",
+      "subject": "reader"
+    }
+  ],
+  "receipt": [
+    {
+      "root": "data\\catalog-disk",
+      "txn": "T1"
+    }
+  ],
+  "crashpoints": [
+    {
+      "txn_id": "T1",
+      "transaction": {
+        "id": "T1",
+        "desc": "directory skeleton: /conf, /conf/policies, /work",
+        "ops": [
+          {
+            "op": "mkdir",
+            "oid": "conf"
+          },
+          {
+            "op": "mkdir",
+            "oid": "policies"
+          },
+          {
+            "op": "mkdir",
+            "oid": "work"
+          },
+          {
+            "op": "link",
+            "parent": "root",
+            "name": "conf",
+            "oid": "conf"
+          },
+          {
+            "op": "link",
+            "parent": "root",
+            "name": "work",
+            "oid": "work"
+          },
+          {
+            "op": "link",
+            "parent": "conf",
+            "name": "policies",
+            "oid": "policies"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "T1",
+    "desc": "directory skeleton: /conf, /conf/policies, /work",
+    "ops": [
+      {
+        "op": "mkdir",
+        "oid": "conf"
+      },
+      {
+        "op": "mkdir",
+        "oid": "policies"
+      },
+      {
+        "op": "mkdir",
+        "oid": "work"
+      },
+      {
+        "op": "link",
+        "parent": "root",
+        "name": "conf",
+        "oid": "conf"
+      },
+      {
+        "op": "link",
+        "parent": "root",
+        "name": "work",
+        "oid": "work"
+      },
+      {
+        "op": "link",
+        "parent": "conf",
+        "name": "policies",
+        "oid": "policies"
+      }
+    ]
+  },
+  {
+    "id": "T2",
+    "desc": "objects: policy file f1, data file f2; f2 gets two aliases",
+    "ops": [
+      {
+        "op": "mkobj",
+        "oid": "f1",
+        "kind": "file"
+      },
+      {
+        "op": "mkobj",
+        "oid": "f2",
+        "kind": "file"
+      },
+      {
+        "op": "link",
+        "parent": "policies",
+        "name": "current.json",
+        "oid": "f1"
+      },
+      {
+        "op": "link",
+        "parent": "work",
+        "name": "report.bin",
+        "oid": "f2"
+      },
+      {
+        "op": "link",
+        "parent": "policies",
+        "name": "report-mirror.bin",
+        "oid": "f2"
+      }
+    ]
+  },
+  {
+    "id": "T3",
+    "desc": "ACL: root grants reader read (inherited), f1 grants editor write",
+    "ops": [
+      {
+        "op": "replace_acl",
+        "oid": "root",
+        "grants": [
+          {
+            "right": "read",
+            "subject": "reader"
+          },
+          {
+            "right": "read",
+            "subject": "auditor"
+          }
+        ]
+      },
+      {
+        "op": "replace_acl",
+        "oid": "f1",
+        "grants": [
+          {
+            "right": "write",
+            "subject": "editor"
+          }
+        ]
+      },
+      {
+        "op": "replace_acl",
+        "oid": "work",
+        "grants": [
+          {
+            "right": "write",
+            "subject": "worker"
+          }
+        ]
+      }
+    ]
+  }
+]
